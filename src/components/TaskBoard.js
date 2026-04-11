@@ -2,13 +2,23 @@
 
 import { useState } from 'react';
 import TaskList from './TaskList';
+import AddTaskForm from './AddTaskForm';
 
 export default function TaskBoard() {
   const [tasks, setTasks] = useState([
     { id: 't1', title: 'Buy milk', done: false },
     { id: 't2', title: 'Write tests', done: false },
-    { id: 't3', title: 'Ship it', done: false },
   ]);
+  const [filter, setFilter] = useState('all');
+
+  function handleAdd(title) {
+    const newTask = {
+      id: crypto.randomUUID(),
+      title,
+      done: false,
+    };
+    setTasks([...tasks, newTask]);
+  }
 
   function handleToggle(id) {
     setTasks(tasks.map((task) =>
@@ -21,13 +31,38 @@ export default function TaskBoard() {
   }
 
   const completedCount = tasks.filter((task) => task.done).length;
+  const visibleTasks =
+    filter === 'all'
+      ? tasks
+      : filter === 'active'
+      ? tasks.filter((task) => !task.done)
+      : tasks.filter((task) => task.done);
 
   return (
     <div className="max-w-lg mx-auto p-6">
+      <AddTaskForm onAdd={handleAdd} />
+
+      <div className="flex gap-2 mb-4">
+        {['all', 'active', 'done'].map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setFilter(mode)}
+            className={`rounded px-3 py-2 text-sm ${
+              filter === mode
+                ? 'bg-slate-900 text-white'
+                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+            }`}
+          >
+            {mode === 'all' ? 'All' : mode === 'active' ? 'Active' : 'Done'}
+          </button>
+        ))}
+      </div>
+
       <p className="text-sm text-gray-500 mb-4">
         {completedCount} of {tasks.length} complete
       </p>
-      <TaskList tasks={tasks} onToggle={handleToggle} onDelete={handleDelete} />
+      <TaskList tasks={visibleTasks} onToggle={handleToggle} onDelete={handleDelete} />
     </div>
   );
 }
