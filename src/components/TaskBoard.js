@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import TaskList from './TaskList';
 import AddTaskForm from './AddTaskForm';
+import TaskStats from './TaskStats';
 
 export default function TaskBoard() {
   const [tasks, setTasks] = useState(() => {
@@ -44,7 +45,12 @@ export default function TaskBoard() {
     setTasks(tasks.filter((task) => task.id !== id));
   }
 
-  const completedCount = tasks.filter((task) => task.done).length;
+  function handleClearDone() {
+    setTasks(tasks.filter((task) => !task.done));
+  }
+
+  const completed = tasks.filter((task) => task.done).length;
+  const active = tasks.length - completed;
   const visibleTasks =
     filter === 'all'
       ? tasks
@@ -54,6 +60,12 @@ export default function TaskBoard() {
 
   return (
     <div className="max-w-lg mx-auto p-6">
+      <TaskStats
+        total={tasks.length}
+        completed={completed}
+        active={active}
+        onClearCompleted={handleClearDone}
+      />
       <AddTaskForm onAdd={handleAdd} />
 
       <div className="flex gap-2 mb-4">
@@ -73,9 +85,6 @@ export default function TaskBoard() {
         ))}
       </div>
 
-      <p className="text-sm text-gray-500 mb-4">
-        {completedCount} of {tasks.length} complete
-      </p>
       <TaskList tasks={visibleTasks} onToggle={handleToggle} onDelete={handleDelete} />
     </div>
   );
