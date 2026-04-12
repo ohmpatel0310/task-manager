@@ -1,15 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import TaskList from './TaskList';
 import AddTaskForm from './AddTaskForm';
 
 export default function TaskBoard() {
-  const [tasks, setTasks] = useState([
-    { id: 't1', title: 'Buy milk', done: false },
-    { id: 't2', title: 'Write tests', done: false },
-  ]);
+  const [tasks, setTasks] = useState(() => {
+    if (typeof window === 'undefined') return [];
+    const saved = localStorage.getItem('tasks');
+    return saved ? JSON.parse(saved) : [
+      { id: 't1', title: 'Buy milk', done: false },
+      { id: 't2', title: 'Write tests', done: false },
+    ];
+  });
   const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  }, [tasks]);
+
+  useEffect(() => {
+    const active = tasks.filter((t) => !t.done).length;
+    document.title = `${active} tasks remaining`;
+    return () => { document.title = 'Task Manager'; };
+  }, [tasks]);
 
   function handleAdd(title) {
     const newTask = {
