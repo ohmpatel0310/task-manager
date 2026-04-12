@@ -6,15 +6,20 @@ import AddTaskForm from './AddTaskForm';
 import TaskStats from './TaskStats';
 
 export default function TaskBoard() {
-  const [tasks, setTasks] = useState(() => {
-    if (typeof window === 'undefined') return [];
-    const saved = localStorage.getItem('tasks');
-    return saved ? JSON.parse(saved) : [
-      { id: 't1', title: 'Buy milk', done: false },
-      { id: 't2', title: 'Write tests', done: false },
-    ];
-  });
+  const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState('all');
+
+  useEffect(() => {
+    const saved = localStorage.getItem('tasks');
+    if (saved) {
+      setTasks(JSON.parse(saved));
+    } else {
+      setTasks([
+        { id: 't1', title: 'Buy milk', done: false },
+        { id: 't2', title: 'Write tests', done: true },
+      ]);
+    }
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('tasks', JSON.stringify(tasks));
